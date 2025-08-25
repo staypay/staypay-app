@@ -89,7 +89,9 @@ export function useUserBalances() {
   return {
     kaia: kaiaBalance ? Number(formatUnits(kaiaBalance.value, 18)) : 0,
     krws: krwsBalance ? Number(formatUnits(krwsBalance as bigint, 18)) : 0,
+    krwsRaw: krwsBalance as bigint | undefined,
     spvKRWS: spvKRWSBalance ? Number(formatUnits(spvKRWSBalance as bigint, 18)) : 0,
+    spvKRWSRaw: spvKRWSBalance as bigint | undefined,
     spvKRWSInKRWS: spvKRWSInAssets ? Number(formatUnits(spvKRWSInAssets as bigint, 18)) : 0,
     refetch,
   };
@@ -252,6 +254,14 @@ export function useWithdraw() {
     args: address ? [address] : undefined,
   });
 
+  // Get max redeemable shares (considering vault liquidity)
+  const { data: maxRedeemAmount, refetch: refetchMaxRedeem } = useReadContract({
+    address: CONTRACTS.VAULT_ADDRESS,
+    abi: ABIS.VAULT,
+    functionName: 'maxRedeem',
+    args: address ? [address] : undefined,
+  });
+
   const withdraw = async (amount: string) => {
     if (!address) return;
     
@@ -266,16 +276,23 @@ export function useWithdraw() {
     });
   };
 
+  const refetchAll = () => {
+    refetchMaxWithdraw();
+    refetchMaxRedeem();
+  };
+
   return {
     withdraw,
     maxWithdraw: maxWithdrawAmount ? Number(formatUnits(maxWithdrawAmount as bigint, 18)) : 0,
+    maxRedeem: maxRedeemAmount ? Number(formatUnits(maxRedeemAmount as bigint, 18)) : 0,
+    maxRedeemRaw: maxRedeemAmount as bigint | undefined,
     isPending,
     isConfirming,
     isConfirmed,
     isError,
     error,
     reset,
-    refetchMaxWithdraw,
+    refetchMaxWithdraw: refetchAll,
   };
 }
 

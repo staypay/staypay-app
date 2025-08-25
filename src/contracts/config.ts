@@ -3,7 +3,7 @@ import StayPayVaultABI from "./StayPayVault.abi.json";
 
 // Contract addresses on Kaia Kairos Testnet
 export const CONTRACTS = {
-  VAULT_ADDRESS: "0xD967bB022e1185658A287efCC7e25f40BF77395a" as Address,
+  VAULT_ADDRESS: "0x0608368198ad79Be705AC78BdEE54eb5eFf91346" as Address,
 } as const;
 
 // ABIs
